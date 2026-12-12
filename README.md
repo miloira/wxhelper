@@ -1,58 +1,22 @@
 # WxHelper
 
-## 简介
+WxHelper 是一个用于 Windows 微信客户端的 Python 自动化与机器人框架。它通过项目附带的 `wxhelper.dll` 与启动工具连接微信，并将微信消息和操作封装成 Python API，方便开发者编写消息处理逻辑和自动化程序。
 
-WxHelper是一个基于dll注入实现的python微信机器人框架，支持多种接口、高扩展性、多线程消息处理，让你轻松应对海量消息，为你的需求实现提供便捷灵活的支持。
+> **运行环境：** 当前项目针对 Windows 微信 **3.9.2.23** 编写，使用前请确认客户端版本与运行环境兼容。
 
-支持的接口
-1. 设置消息回调
-2. 取消消息回调
-3. hook日志
-4. 取消hook日志
-5. 检查登录状态
-6. 登录用户信息
-7. 发送文本消息
-8. 发送图片消息
-9. 发送文件消息
-10. 发送群at消息
-11. 发送app消息
-12. 发送拍一拍消息
-13. 转发消息
-14. 转发公众号消息
-15. 转发公众号消息通过svrid
-16. 撤回消息
-17. 获取好友列表
-18. 获取联系人（好友/群）昵称
-19. 获取联系人头像
-20. 修改联系人备注
-21. 获取群详情
-22. 获取群成员列表
-23. 获取群成员资料
-24. 获取群成员昵称
-25. 删除群成员
-26. 增加群成员
-27. 邀请群成员
-28. 修改账号在指定群的昵称
-29. 置顶群消息
-30. 取消置顶群消息
-31. 搜索好友
-32. 添加好友
-33. 验证好友请求
-34. 获取数据库句柄
-35. 查询数据库
-36. 解码图片
-37. 识别图片文本内容
-38. 下载消息附件
-39. 获取语音消息
-40. 获取朋友圈第一页
-41. 获取朋友圈下一页
-42. 确认收款
-43. 拒绝收款
-44. 获取登录二维码
-45. 退出登录
-  
-## 微信版本下载
-- [WeChatSetup3.9.2.23.exe](https://github.com/tom-snow/wechat-windows-versions/releases/download/v3.9.2.23/WeChatSetup-3.9.2.23.exe)
+## 功能
+
+- **消息处理：** 注册消息事件回调，处理文本、图片、语音、视频、文件、联系人卡片、位置、XML 等消息；可配置 webhook。
+- **消息操作：** 发送文本、图片、文件、群聊 `@` 消息，转发或撤回消息，并置顶或取消置顶群消息。
+- **联系人与群聊：** 获取好友列表、联系人信息、群详情和成员列表；搜索或添加好友、处理好友验证、管理群成员及群昵称。
+- **微信状态与数据：** 检查登录状态、获取登录用户信息和二维码、读取数据库信息、执行查询、下载消息附件、解码图片及 OCR。
+- **其他操作：** 获取朋友圈内容、处理收款消息、退出登录。
+
+## 环境要求
+
+- Windows
+- Python 3.8 或更高版本
+- 与当前项目兼容的 Windows 微信客户端（默认目标版本为 3.9.2.23）
 
 ## 安装
 
@@ -60,59 +24,35 @@ WxHelper是一个基于dll注入实现的python微信机器人框架，支持多
 pip install wxhelper
 ```
 
-## 使用示例
+## 快速开始
 
 ```python
-# import os
-# os.environ["WXHELPER_LOG_LEVEL"] = "INFO" # 修改日志输出级别
-# os.environ["WXHELPER_LOG_FORMAT"] = "<green>{time:YYYY-MM-DD HH:mm:ss}</green> | <level>{message}</level>" # 修改日志输出格式
-from wxhelper import Bot
-from wxhelper import events
+from wxhelper import Bot, events
 from wxhelper.model import Event
 
 
 def on_login(bot: Bot, event: Event):
-    print("登录成功之后会触发这个函数")
+    print("微信登录成功")
 
 
-def on_start(bot: Bot):
-    print("微信客户端打开之后会触发这个函数")
+bot = Bot(on_login=on_login)
 
-
-def on_stop(bot: Bot):
-    print("关闭微信客户端之前会触发这个函数")
-
-
-def on_before_message(bot: Bot, event: Event):
-    print("消息事件处理之前")
-
-
-def on_after_message(bot: Bot, event: Event):
-    print("消息事件处理之后")
-
-
-bot = Bot(
-    # faked_version="3.9.10.19", # 解除微信低版本限制
-    on_login=on_login,
-    on_start=on_start,
-    on_stop=on_stop,
-    on_before_message=on_before_message,
-    on_after_message=on_after_message
-)
-
-
-# 消息回调地址
-# bot.set_webhook_url("http://127.0.0.1:8000")
 
 @bot.handle(events.TEXT_MESSAGE)
-def on_message(bot: Bot, event: Event):
+def on_text_message(bot: Bot, event: Event):
+    print(f"收到消息：{event.content}")
     bot.send_text("filehelper", "Hello, World!")
 
 
 bot.run()
 ```
-QQ交流群:625920216
 
-## 感谢项目
+`Bot` 支持 `on_start`、`on_login`、`on_stop`、`on_before_message` 和 `on_after_message` 生命周期回调。完整的消息类型常量和 API 可参考 `wxhelper/events.py` 与 `wxhelper/core.py`。
 
-https://github.com/ttttupup/wxhelper
+## 注意事项
+
+本项目通过 DLL 注入和客户端接口实现自动化，可能受到微信版本更新影响。请仅在你有权使用的设备和账号上运行，并自行评估相关行为是否符合微信的服务条款及适用法律法规。
+
+## 致谢
+
+[ttttupup/wxhelper](https://github.com/ttttupup/wxhelper)
